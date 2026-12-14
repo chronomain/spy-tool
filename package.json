@@ -1,0 +1,13 @@
+{
+  "name": "spy-tool",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --no-warnings --import ./test/register.mjs --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  }
+}

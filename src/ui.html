@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Шпион</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e3dd; --soft: #efeee9;
+    --accent: #1f5fbf; --accent-ink: #ffffff; --good: #1d7a46; --warn: #a15c00; --bad: #b3261e;
+    --spike: #c2410c; --bar: #1f5fbf; --bar2: #9bb6e0;
+    --r: 10px; --pad: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; color: var(--ink); background: var(--bg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --panel: #1f1f1d; --ink: #ecebe6; --muted: #9a9993; --line: #32322f; --soft: #2a2a27;
+      --accent: #7aa7ec; --accent-ink: #10213d; --good: #5fc48a; --warn: #e3a14c; --bad: #f07a72; --spike: #f08a4b; --bar: #7aa7ec; --bar2: #3b5478; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px var(--pad); background: var(--panel); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 17px; }
+  .brand small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .right { display: flex; gap: 8px; align-items: center; }
+  main { max-width: 1100px; margin: 0 auto; padding: var(--pad); padding-bottom: 60px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: var(--pad); margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 4px 0 10px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 14px 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  label.c { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  input[type=text], input[type=number], input[type=password], select {
+    font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); min-width: 0; width: 100%; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+  button { font: inherit; border-radius: 8px; padding: 9px 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button.danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  a { color: var(--accent); text-decoration: none; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--soft); color: var(--ink); white-space: nowrap; }
+  .pill.good { color: var(--good); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.spike { color: var(--spike); font-weight: 600; }
+  .pill.acc { color: var(--accent); }
+  details > summary { cursor: pointer; color: var(--accent); margin: 6px 0; }
+  .bar { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .runs .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .runs .item:first-child { border-top: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .kpi { background: var(--soft); border-radius: 8px; padding: 10px; }
+  .kpi b { display: block; font-size: 20px; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel); font-weight: 600; color: var(--muted); font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--soft); }
+  td.dom { position: sticky; left: 0; background: var(--panel); max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  tbody tr:hover td.dom { background: var(--soft); }
+  td.dom small { display: block; color: var(--muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 14px; }
+  .facts div span { display: block; font-size: 12px; color: var(--muted); }
+  .hbar { display: grid; grid-template-columns: 120px 1fr 44px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+  .hbar .bar { height: 10px; }
+  .hbar .bar > i { background: var(--bar); }
+  .log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; color: var(--muted); max-height: 240px; overflow: auto; }
+  .err { color: var(--bad); }
+  .note { background: var(--soft); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg.chart text { fill: var(--muted); font-size: 11px; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; font-size: 14px; z-index: 20; max-width: 92vw; }
+  @media (max-width: 560px) { .brand small { display: none; } .hbar { grid-template-columns: 96px 1fr 40px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="#/" style="color:inherit">Шпион</a><small>молодые сайты с органикой</small></div>
+  <div class="right"><span id="balance" class="pill" hidden></span><button id="logout" class="ghost" hidden>Выйти</button></div>
+</header>
+<main>
+  <section id="v-login" hidden>
+    <div class="card" style="max-width:420px;margin:40px auto">
+      <h2>Вход</h2>
+      <form id="login-form" class="row">
+        <label class="f" style="flex:1">Пароль<input type="password" id="login-pass" autocomplete="current-password" required></label>
+        <button type="submit">Войти</button>
+      </form>
+      <p id="login-err" class="err small"></p>
+    </div>
+  </section>
+
+  <section id="v-setup" hidden>
+    <div class="card">
+      <h2>Нужна настройка</h2>
+      <div id="setup-body" class="small"></div>
+    </div>
+  </section>
+
+  <section id="v-home" hidden>
+    <div id="setup-warn"></div>
+    <div class="card">
+      <h2>Новый срез</h2>
+      <form id="run-form">
+        <div class="grid">
+          <label class="f">Режим<select name="preset" id="preset"></select></label>
+          <label class="f">Домену не больше, дней<input type="number" name="maxAgeDays" min="7" max="730"></label>
+          <label class="f">Органика от, визитов/мес<input type="number" name="minEtv" min="0" step="500"></label>
+          <label class="f">Органика до (0 — без потолка)<input type="number" name="maxEtv" min="0" step="10000"></label>
+          <label class="f">Сколько доменов забрать<input type="number" name="maxCandidates" min="1" max="10000"></label>
+          <label class="f">Бюджет запуска, $<input type="number" name="budget" min="0.05" step="0.5"></label>
+        </div>
+        <details>
+          <summary>Настройки</summary>
+          <div class="grid" style="margin-top:8px">
+            <label class="f">Спайк: из tier-1 от, в мес<input type="number" name="spikeTier1" min="0" step="1000"></label>
+            <label class="f">или рост за месяц, ×<input type="number" name="spikeGrowth" min="1" step="0.5"></label>
+            <label class="f">История трафика, мес<input type="number" name="months" min="3" max="24"></label>
+            <label class="f">Проверять сайтов (лучших)<input type="number" name="siteTop" min="0"></label>
+            <label class="f">Запросы: для скольких доменов<input type="number" name="keywordsTop" min="0"></label>
+            <label class="f">Запросов на домен<input type="number" name="keywordsLimit" min="10" max="1000"></label>
+            <label class="f">Доменов .de/.at/.ch/.eu/.au<input type="number" name="ndCandidates" min="0"></label>
+            <label class="f">Минимум запросов у домена<input type="number" name="minKeywords" min="0"></label>
+            <label class="f">Самых свежих доменов (до 60 дн.)<input type="number" name="freshCandidates" min="0"></label>
+            <label class="f">Дальше идут: tier-1 от, в мес<input type="number" name="minTier1" min="0" step="500"></label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <label class="c"><input type="checkbox" name="tier1"> Трафик по 14 странам tier-1</label>
+            <label class="c"><input type="checkbox" name="siteCheck"> Проверка сайтов</label>
+            <label class="c"><input type="checkbox" name="wayback"> Веб-архив</label>
+            <label class="c"><input type="checkbox" name="noDateTlds"> Домены без даты в WHOIS</label>
+            <label class="c"><input type="checkbox" name="etvBands"> Поровну из диапазонов трафика</label>
+          </div>
+          <p class="muted small">У .de, .at, .ch, .eu и .au в WHOIS нет даты регистрации, их возраст считается по первому появлению в базе DataForSEO и сверяется с веб-архивом.</p>
+          <p class="muted small">Пиратское кино, скачивалки, адалт и азиатский гемблинг не отсекаются, а подписываются: их можно отделить фильтром «Тип сайта». Самые свежие домены база сильно недооценивает, поэтому их ищем с порогом от 50 визитов и сортируем по числу запросов.</p>
+        </details>
+        <div class="row" style="margin-top:12px;justify-content:space-between;align-items:center">
+          <span id="estimate" class="muted small"></span>
+          <button type="submit">Запустить срез</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Проверить один домен</h2>
+      <p class="muted small" style="margin-top:-4px">Для сверки оценок DataForSEO с Search Console.</p>
+      <form id="check-form" class="row">
+        <label class="f" style="flex:1;min-width:200px">Домен<input type="text" name="domain" placeholder="example.com" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+        <label class="c" style="margin-bottom:10px"><input type="checkbox" name="tier1" checked> По странам</label>
+        <button type="submit">Проверить</button>
+      </form>
+      <p id="check-est" class="muted small"></p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h2 style="margin:0">Запуски</h2>
+        <a class="small" href="/api/export/runs.csv">runs.csv</a>
+      </div>
+      <div id="runs" class="runs"></div>
+    </div>
+  </section>
+
+  <section id="v-run" hidden>
+    <div class="small" style="margin-bottom:6px"><a href="#/">← Все запуски</a></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:start">
+        <div><h1 id="run-title"></h1><div id="run-sub" class="muted small"></div></div>
+        <div class="actions" id="run-actions"></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="row small" style="justify-content:space-between"><span id="run-stage"></span><span id="run-cost"></span></div>
+        <div class="bar" style="margin-top:6px"><i id="run-bar"></i></div>
+        <p id="run-error" class="err small"></p>
+        <details><summary class="small">Журнал</summary><div id="run-log" class="log"></div></details>
+      </div>
+    </div>
+    <div id="run-body"></div>
+  </section>
+
+  <section id="v-card" hidden>
+    <div class="small" style="margin-bottom:6px"><a id="card-back" href="#/">← Назад</a></div>
+    <div id="card-body"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('ru-RU');
+  const n0 = (v) => (v === null || v === undefined || v === '' ? '—' : nf.format(Math.round(v)));
+  const usd = (v) => (v === null || v === undefined ? '—' : '$' + Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const gx = (v) => (v === null || v === undefined ? '—' : v >= 99 ? 'с нуля' : '×' + Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 1 }));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const dateRu = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d) ? String(iso).slice(0, 10) : `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  const STATUS = { running: ['Идет', 'acc'], done: ['Готово', 'good'], stopped: ['Остановлен', 'warn'], error: ['Ошибка', 'bad'] };
+
+  let state = { stages: {}, presets: {}, defaults: {}, tier1: [] };
+  let runCache = { id: null, run: null, rows: null, shown: 150 };
+  let driving = null;
+  const filt = { cohort: '', monet: '', only: '', seg: '', sort: 't1', q: '' };
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      credentials: 'same-origin',
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (res.status === 401 && path !== '/api/login') { show('login'); throw new Error('auth'); }
+    if (res.status === 503 && data && data.error === 'setup') { showSetup(data.setup); throw new Error('setup'); }
+    if (!res.ok) throw new Error((data && data.error) || 'Ошибка ' + res.status);
+    return data;
+  }
+
+  function show(view) {
+    for (const v of ['login', 'setup', 'home', 'run', 'card']) $('#v-' + v).hidden = v !== view;
+    $('#logout').hidden = view === 'login' || view === 'setup';
+    window.scrollTo(0, 0);
+  }
+
+  function setupList(s) {
+    const items = [];
+    if (!s.password) items.push('секрет <b>APP_PASSWORD</b>: пароль для входа на эту страницу');
+    if (!s.db) items.push('база <b>D1</b> с привязкой <b>DB</b>');
+    if (!s.dataforseo) items.push('секреты <b>DATAFORSEO_LOGIN</b> и <b>DATAFORSEO_PASSWORD</b>: API-доступ из кабинета DataForSEO (раздел API Access)');
+    return items;
+  }
+
+  function showSetup(s) {
+    const items = setupList(s || {});
+    $('#setup-body').innerHTML = `<p>Не хватает:</p><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>
+      <p class="muted">Cloudflare → Workers &amp; Pages → этот воркер → Settings → Variables and Secrets. Тип — Secret.</p>`;
+    show('setup');
+  }
+
+  // ---------- главная ----------
+
+  function fillForm(values) {
+    const f = $('#run-form');
+    for (const [k, v] of Object.entries(values)) {
+      const el = f.elements[k];
+      if (!el || k === 'preset') continue;
+      if (el.type === 'checkbox') el.checked = Boolean(v);
+      else el.value = v;
+    }
+  }
+
+  function formValues() {
+    const f = $('#run-form');
+    const out = { preset: f.elements.preset.value };
+    for (const el of f.elements) {
+      if (!el.name || el.name === 'preset') continue;
+      out[el.name] = el.type === 'checkbox' ? el.checked : el.value === '' ? undefined : Number(el.value);
+    }
+    return out;
+  }
+
+  let estTimer = null;
+  function updateEstimate() {
+    clearTimeout(estTimer);
+    estTimer = setTimeout(async () => {
+      try {
+        const r = await api('/api/estimate', { method: 'POST', body: formValues() });
+        const b = r.params.budget;
+        $('#estimate').textContent = `Спишет не больше ${usd(Math.min(r.estimate, b))}` + (r.estimate > b ? ` (без потолка было бы до ${usd(r.estimate)})` : '');
+      } catch (e) {}
+    }, 250);
+  }
+
+  async function loadHome() {
+    show('home');
+    stopDriving();
+    let st;
+    try { st = await api('/api/state'); } catch (e) { return; }
+    state = st;
+    if (st.balance && st.balance.balance !== null && st.balance.balance !== undefined) {
+      $('#balance').hidden = false;
+      $('#balance').textContent = 'DataForSEO: ' + usd(st.balance.balance);
+    }
+    const warn = setupList(st.setup);
+    $('#setup-warn').innerHTML = warn.length ? `<div class="card note">Не хватает: ${warn.join('; ')}.</div>` : '';
+    const sel = $('#preset');
+    if (!sel.options.length) {
+      for (const [k, p] of Object.entries(st.presets)) sel.add(new Option(p.label, k));
+      sel.add(new Option('Свои настройки', ''));
+      sel.value = 'standard';
+      fillForm({ ...st.defaults, ...st.presets.standard });
+    }
+    $('#check-est').textContent = 'Спишет около $0,45 (без разбивки по странам — около $0,27).';
+    updateEstimate();
+    renderRuns(st.runs);
+  }
+
+  function runLabel(r) {
+    const p = r.params || {};
+    return p.mode === 'check' ? `Проверка ${p.domain}` : `Срез ${r.id}`;
+  }
+
+  function renderRuns(runs) {
+    const el = $('#runs');
+    if (!runs.length) { el.innerHTML = '<p class="muted small">Пока пусто. Начните с пробного среза или проверки одного домена.</p>'; return; }
+    el.innerHTML = runs.map((r) => {
+      const [txt, cls] = STATUS[r.status] || [r.status, ''];
+      const st = r.stats || {};
+      const sub = r.status === 'done' && st.fetched !== undefined && r.params.mode !== 'check'
+        ? `${n0(st.fetched)} доменов · спайков ${n0(st.spikes)} · с монетизацией ${n0(st.monetized)} · сетей ${n0(st.networks)}`
+        : r.status === 'running' ? `${esc(state.stages[r.stage] || r.stage)}${r.total ? ` · ${n0(r.done)} из ${n0(r.total)}` : ''}`
+        : esc(r.error || r.last_log || '');
+      return `<div class="item" data-id="${esc(r.id)}">
+        <div><b>${esc(runLabel(r))}</b> <span class="pill ${cls}">${txt}</span><div class="muted small">${sub}</div></div>
+        <div class="small muted" style="text-align:right">${dateRu(r.created_at)}<br>${usd(r.cost)}</div></div>`;
+    }).join('');
+    el.querySelectorAll('.item').forEach((it) => it.addEventListener('click', () => { location.hash = '#/run/' + it.dataset.id; }));
+  }
+
+  $('#preset').addEventListener('change', (e) => {
+    const p = state.presets[e.target.value];
+    if (p) fillForm({ ...state.defaults, ...p });
+    updateEstimate();
+  });
+  $('#run-form').addEventListener('input', (e) => {
+    if (e.target.name !== 'preset') $('#preset').value = '';
+    updateEstimate();
+  });
+  $('#run-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.submitter || $('#run-form button[type=submit]');
+    btn.disabled = true;
+    try {
+      const r = await api('/api/runs', { method: 'POST', body: formValues() });
+      location.hash = '#/run/' + r.run.id;
+    } catch (err) { if (err.message !== 'auth') toast(err.message); }
+    btn.disabled = false;
+  });
+  $('#check-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = f.querySelector('button');
+    btn.disabled = true;
+    try {
+      const r = await api('/api/check', { method: 'POST', body: { domain: f.elements.domain.value, tier1: f.elements.tier1.checked } });
+      location.hash = '#/run/' + r.run.id;
+    } catch (err) { if (err.message !== 'auth') toast(err.message); }
+    btn.disabled = false;
+  });
+
+  // ---------- запуск ----------
+
+  function stopDriving() { if (driving) driving.stop = true; driving = null; }
+
+  function renderRunHead(r) {
+    const p = r.params || {};
+    const [txt, cls] = STATUS[r.status] || [r.status, ''];
+    $('#run-title').innerHTML = `${esc(runLabel(r))} <span class="pill ${cls}">${txt}</span>`;
+    $('#run-sub').textContent = p.mode === 'check'
+      ? `${dateRu(r.created_at)} · бюджет ${usd(p.budget)}`
+      : `${dateRu(r.created_at)} · домены до ${p.maxAgeDays} дн., органика от ${n0(p.minEtv)}/мес · бюджет ${usd(p.budget)}`;
+    const stageName = state.stages[r.stage] || r.stage;
+    $('#run-stage').textContent = r.status === 'done' ? 'Готово' : `${stageName}${r.total ? `: ${n0(r.done)} из ${n0(r.total)}` : ''}`;
+    $('#run-cost').textContent = 'Потрачено ' + usd(r.cost);
+    const order = ['discover', 'discover_nd', 'history', 'tier1', 'sitecheck', 'keywords', 'finalize'];
+    const i = order.indexOf(r.stage);
+    const part = r.total ? Math.min(1, r.done / r.total) : 0;
+    const pct = r.status === 'done' ? 100 : Math.max(2, Math.round(((Math.max(0, i) + part) / order.length) * 100));
+    $('#run-bar').style.width = pct + '%';
+    $('#run-error').textContent = r.error || '';
+    $('#run-log').textContent = (r.log || []).slice(-30).map((l) => `${new Date(l.t).toLocaleTimeString('ru-RU')}  ${l.m}`).join('\n');
+    const acts = [];
+    if (r.status === 'running') acts.push('<button class="ghost" data-act="stop">Стоп</button>');
+    if (r.status === 'stopped' || r.status === 'error') acts.push('<button data-act="resume">Продолжить</button>');
+    if (r.status !== 'running') acts.push('<button class="danger" data-act="delete">Удалить</button>');
+    $('#run-actions').innerHTML = acts.join('');
+  }
+
+  $('#run-actions').addEventListener('click', async (e) => {
+    const act = e.target.dataset && e.target.dataset.act;
+    if (!act || !runCache.id) return;
+    if (act === 'delete' && !confirm('Удалить запуск и его данные?')) return;
+    try {
+      const res = await api(`/api/runs/${runCache.id}/${act}`, { method: 'POST' });
+      if (act === 'delete') { location.hash = '#/'; return; }
+      runCache.run = res.run;
+      renderRunHead(res.run);
+      if (res.run.status === 'running') drive(runCache.id);
+      else stopDriving();
+    } catch (err) { if (err.message !== 'auth') toast(err.message); }
+  });
+
+  async function drive(id) {
+    stopDriving();
+    const me = { stop: false };
+    driving = me;
+    while (!me.stop) {
+      let res;
+      try { res = await api(`/api/runs/${id}/step`, { method: 'POST' }); }
+      catch (e) {
+        if (e.message === 'auth' || e.message === 'setup') return;
+        await sleep(4000);
+        continue;
+      }
+      if (me.stop || runCache.id !== id) return;
+      runCache.run = res.run;
+      renderRunHead(res.run);
+      if (res.run.status !== 'running') {
+        driving = null;
+        runCache.rows = null;
+        await renderRunBody();
+        return;
+      }
+      if (res.busy) await sleep(2500);
+    }
+  }
+
+  async function loadRun(id, domain) {
+    stopDriving();
+    if (runCache.id !== id) runCache = { id, run: null, rows: null, shown: 150 };
+    let res;
+    try { res = await api('/api/runs/' + id); } catch (e) { if (e.message !== 'auth') toast(e.message); return; }
+    runCache.run = res.run;
+    if (!state.stages || !Object.keys(state.stages).length) {
+      try { state = await api('/api/state?balance=0'); } catch (e) {}
+    }
+    if (domain) return loadCard(id, domain);
+    show('run');
+    renderRunHead(res.run);
+    $('#run-body').innerHTML = '';
+    if (res.run.status === 'running') drive(id);
+    else await renderRunBody();
+  }
+
+  async function renderRunBody() {
+    const r = runCache.run;
+    if (!r) return;
+    if (r.params.mode === 'check') {
+      if (r.status === 'done' || r.stage !== 'discover') {
+        const res = await api(`/api/runs/${r.id}/domain/${encodeURIComponent(r.params.domain)}`).catch(() => null);
+        if (res) $('#run-body').innerHTML = cardHtml(res.card, r, true);
+        bindCard(res && res.card);
+      }
+      return;
+    }
+    if (r.status !== 'done') {
+      $('#run-body').innerHTML = r.status === 'running' ? '' : '<div class="card note">Запуск не закончен. Можно продолжить или посмотреть то, что уже собрано: данные неполные.</div>';
+      if (r.status === 'running') return;
+    }
+    if (!runCache.rows) {
+      const res = await api(`/api/runs/${r.id}/cands`).catch(() => null);
+      runCache.rows = res ? res.rows : [];
+    }
+    const st = r.stats || {};
+    const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
+    const head = r.status === 'done' ? `<div class="card"><div class="kpis">
+        ${kpi(n0(st.found), 'в базе по условиям')}
+        ${kpi(n0(st.fetched), 'забрано доменов')}
+        ${kpi(n0(st.spikes), 'спайков')}
+        ${kpi(n0(st.shortlist), 'в шортлисте')}
+        ${kpi(n0(st.monetized), 'с монетизацией')}
+        ${kpi(n0(st.gambling), 'с гемблингом')}
+        ${kpi(n0(st.networks), 'сетей')}
+        ${kpi(n0(st.drops), 'дропов')}
+        ${kpi(n0(st.not_tier1), 'отсеяно: мало tier-1')}
+        ${kpi(st.new === null || st.new === undefined ? '—' : n0(st.new), 'новых с прошлых срезов')}
+      </div>
+      <div class="small" style="margin-top:10px">Выгрузки: ${['candidates', 'history', 'keywords', 'geo', 'monet', 'ids']
+        .map((n) => `<a href="/api/runs/${esc(r.id)}/export/${n}.csv">${n}.csv</a>`).join(' · ')}</div></div>` : '';
+    $('#run-body').innerHTML = head + `<div class="card">
+      <div class="grid" style="margin-bottom:10px">
+        <label class="f">Тематика<select id="f-cohort"><option value="">Все</option><option>Околоигровые</option><option>Остальные</option></select></label>
+        <label class="f">Монетизация<select id="f-monet"><option value="">Любая или нет</option><option value="any">Есть любая</option><option>Казино</option><option>Беттинг</option><option>Партнерки</option><option>Реклама</option><option>Нет</option><option value="unk">Не проверен или не открылся</option></select></label>
+        <label class="f">Показать<select id="f-only"><option value="">Все</option><option value="spike">Спайки</option><option value="short">Шортлист</option><option value="new">Новые</option><option value="net">В сетях</option><option value="young4">До 4 месяцев</option><option value="t1">Только tier-1</option><option value="drop">Дропы</option></select></label>
+        <label class="f">Тип сайта<select id="f-seg"><option value="">Все</option><option value="none">Обычные</option><option>Кино и стримы</option><option>Скачивалки</option><option>Адалт</option><option>Азиатский гемблинг</option></select></label>
+        <label class="f">Сортировка<select id="f-sort"><option value="t1">Трафик tier-1</option><option value="etv">Трафик всего</option><option value="g">Рост</option><option value="age">Самые молодые</option></select></label>
+        <label class="f">Поиск<input type="text" id="f-q" placeholder="часть домена или заголовка" autocapitalize="off"></label>
+      </div>
+      <div id="tbl"></div></div>`;
+    for (const k of ['cohort', 'monet', 'only', 'seg', 'sort']) {
+      const el = $('#f-' + k);
+      el.value = filt[k];
+      el.addEventListener('change', () => { filt[k] = el.value; runCache.shown = 150; renderTable(); });
+    }
+    const q = $('#f-q');
+    q.value = filt.q;
+    q.addEventListener('input', () => { filt.q = q.value.trim().toLowerCase(); runCache.shown = 150; renderTable(); });
+    renderTable();
+  }
+
+  function filtered() {
+    let rows = runCache.rows || [];
+    if (filt.cohort) rows = rows.filter((x) => x.cohort === filt.cohort);
+    if (filt.monet === 'any') rows = rows.filter((x) => x.monet && x.monet !== 'Нет');
+    else if (filt.monet === 'unk') rows = rows.filter((x) => !x.checked || !x.site_ok);
+    else if (filt.monet) rows = rows.filter((x) => x.monet === filt.monet);
+    if (filt.only === 'spike') rows = rows.filter((x) => x.spike);
+    if (filt.only === 'short') rows = rows.filter((x) => x.short);
+    if (filt.only === 'new') rows = rows.filter((x) => x.is_new);
+    if (filt.only === 'net') rows = rows.filter((x) => x.net);
+    if (filt.only === 'young4') rows = rows.filter((x) => x.young4);
+    if (filt.only === 'drop') rows = rows.filter((x) => x.drop);
+    if (filt.only === 't1') rows = rows.filter((x) => x.t1_ok);
+    if (filt.seg === 'none') rows = rows.filter((x) => !x.seg);
+    else if (filt.seg) rows = rows.filter((x) => x.seg === filt.seg);
+    if (filt.q) rows = rows.filter((x) => x.d.includes(filt.q) || (x.title || '').toLowerCase().includes(filt.q));
+    const key = { t1: (x) => x.t1 ?? x.etv ?? 0, etv: (x) => x.etv ?? 0, g: (x) => x.g ?? -1, age: (x) => -(x.age ?? 1e9) }[filt.sort];
+    return [...rows].sort((a, b) => key(b) - key(a));
+  }
+
+  function tags(x) {
+    const t = [];
+    if (x.spike) t.push('<span class="pill spike">спайк</span>');
+    if (x.is_new) t.push('<span class="pill acc">новый</span>');
+    if (x.drop) t.push('<span class="pill warn">дроп</span>');
+    if (x.young4) t.push('<span class="pill">до 4 мес</span>');
+    if (x.blocked) t.push('<span class="pill">закрыт от ботов</span>');
+    if (x.redirect) t.push(`<span class="pill warn">→ ${esc(x.redirect)}</span>`);
+    if (x.brand) t.push('<span class="pill warn" title="Мало запросов, а на каждый тысячи визитов: ищут сам сайт по названию">бренд</span>');
+    if (x.old) t.push('<span class="pill warn" title="В веб-архиве задолго до того, как его заметила база">старый сайт</span>');
+    if (!x.t1_ok) t.push('<span class="pill">не tier-1</span>');
+    if (x.seg) t.push(`<span class="pill">${esc(x.seg)}</span>`);
+    return t.join(' ');
+  }
+
+  function monetPill(x) {
+    if (!x.checked) return '<span class="muted">не проверен</span>';
+    if (!x.site_ok) return '<span class="muted">не открылся</span>';
+    const m = x.monet || 'Нет';
+    const cls = m === 'Казино' || m === 'Беттинг' ? 'spike' : m === 'Нет' ? '' : 'acc';
+    return `<span class="pill ${cls}" title="${esc(x.monet_all || '')}">${esc(m)}</span>`;
+  }
+
+  function renderTable() {
+    const rows = filtered();
+    const part = rows.slice(0, runCache.shown);
+    const hasT1 = (runCache.rows || []).some((x) => x.t1 !== null && x.t1 !== undefined);
+    $('#tbl').innerHTML = `<div class="muted small" style="margin-bottom:6px">Показано ${n0(part.length)} из ${n0(rows.length)}</div>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Домен</th><th class="num">Возраст, дн.</th><th class="num">${hasT1 ? 'Tier-1/мес' : 'Трафик/мес'}</th><th class="num">Всего/мес</th>
+        <th class="num">Рост</th><th>Кривая</th><th>Монетизация</th><th>Сеть</th><th>Метки</th><th class="num">Топ-10</th><th class="num">Ссылок</th>
+      </tr></thead><tbody>${part.map((x) => `<tr data-d="${esc(x.d)}">
+        <td class="dom"><b>${esc(x.d)}</b><small>${esc(x.title || '')}</small></td>
+        <td class="num">${x.age === null || x.age === undefined ? '—' : n0(x.age)}${x.age_src === 'first_seen' ? '*' : ''}</td>
+        <td class="num">${n0(hasT1 ? x.t1 : x.etv)}</td>
+        <td class="num">${n0(x.etv)}</td>
+        <td class="num">${gx(x.g)}</td>
+        <td>${esc(x.curve || '—')}</td>
+        <td>${monetPill(x)}</td>
+        <td>${esc(x.net || '')}</td>
+        <td>${tags(x)}</td>
+        <td class="num">${n0(x.top10)}</td>
+        <td class="num">${n0(x.refs)}</td></tr>`).join('')}</tbody></table></div>
+      ${rows.length > part.length ? '<div style="margin-top:10px"><button class="ghost" id="more">Показать еще</button></div>' : ''}
+      <p class="muted small">* возраст по первому появлению в базе DataForSEO (для доменов без даты регистрации в WHOIS).</p>`;
+    $('#tbl tbody').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr');
+      if (tr) location.hash = `#/run/${runCache.id}/d/${tr.dataset.d}`;
+    });
+    const more = $('#more');
+    if (more) more.addEventListener('click', () => { runCache.shown += 150; renderTable(); });
+  }
+
+  // ---------- карточка домена ----------
+
+  async function loadCard(id, domain) {
+    show('card');
+    $('#card-back').href = '#/run/' + id;
+    $('#card-body').innerHTML = '<div class="card muted">Загружаю…</div>';
+    try {
+      const res = await api(`/api/runs/${id}/domain/${encodeURIComponent(domain)}`);
+      $('#card-body').innerHTML = cardHtml(res.card, runCache.run, false);
+      bindCard(res.card);
+    } catch (e) {
+      if (e.message !== 'auth') $('#card-body').innerHTML = `<div class="card err">${esc(e.message)}</div>`;
+    }
+  }
+
+  function histChart(hist) {
+    if (!hist || !hist.length) return '<p class="muted small">Нет данных об истории трафика.</p>';
+    const W = 640, H = 170, padL = 8, padB = 22, padT = 16;
+    const max = Math.max(1, ...hist.map((x) => x[1]));
+    const bw = (W - padL * 2) / hist.length;
+    const bars = hist.map(([m, v], i) => {
+      const h = Math.round(((H - padB - padT) * v) / max);
+      const x = padL + i * bw + bw * 0.15;
+      const y = H - padB - h;
+      const [yy, mm] = m.split('-');
+      const lab = i === 0 || i === hist.length - 1 || mm === '01' ? `<text x="${x + bw * 0.35}" y="${H - 6}" text-anchor="middle">${MONTHS[+mm - 1]} ${yy.slice(2)}</text>` : '';
+      return `<rect x="${x.toFixed(1)}" y="${y}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(h, v > 0 ? 1 : 0)}" rx="2" fill="var(--bar)"><title>${MONTHS[+mm - 1]} ${yy}: ${n0(v)}</title></rect>${lab}`;
+    }).join('');
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Органический трафик по месяцам">
+      <text x="${padL}" y="11">макс. ${n0(max)}/мес</text>${bars}</svg>`;
+  }
+
+  function geoBars(c) {
+    const g = c.geo || {};
+    const total = g.ALL;
+    if (!total) return '<p class="muted small">Разбивки по странам нет (выключена в настройках или нет данных).</p>';
+    const list = (state.tier1 || []).map((t) => ({ name: t.name, v: g[t.cc] || 0 })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+    const t1 = list.reduce((s, x) => s + x.v, 0);
+    list.push({ name: 'Другие страны', v: Math.max(0, total - t1) });
+    return list.slice(0, 10).map((x) => {
+      const pct = Math.round((x.v / total) * 100);
+      return `<div class="hbar"><span>${esc(x.name)}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="num">${pct}%</span></div>`;
+    }).join('');
+  }
+
+  function cardHtml(c, run, isCheck) {
+    const f = c.flags || {};
+    const s = c.site || {};
+    const total = c.total_etv ?? c.etv;
+    const t1pct = total > 0 && c.tier1_etv !== null && c.tier1_etv !== undefined ? Math.round((c.tier1_etv / total) * 100) + '%' : '—';
+    const fact = (label, val) => `<div><span>${label}</span>${val}</div>`;
+    const kwItems = (c.kw && c.kw.items) || [];
+    const monet = c.monet || [];
+    const sig = c.signals || [];
+    const safeHost = /^[a-z0-9.-]+$/i.test(c.domain) ? c.domain : '';
+    const page = s.page && /^https?:\/\//i.test(s.page) ? s.page : '';
+    const regDate = c.created ? dateRu(String(c.created).replace(' ', 'T').replace(' +00:00', 'Z')) : '—';
+    return `
+      <div class="card">
+        <h1 style="word-break:break-all">${esc(c.domain)} ${c.spike ? '<span class="pill spike">спайк</span>' : ''} ${c.is_new ? '<span class="pill acc">новый</span>' : ''} ${f.drop ? '<span class="pill warn">дроп</span>' : ''}</h1>
+        <div class="muted small">${esc(c.title || '')}</div>
+        ${page || safeHost ? `<div class="small" style="margin-top:6px"><a href="${esc(page || 'https://' + safeHost + '/')}" target="_blank" rel="noopener noreferrer nofollow">${page ? 'Открыть проверенную страницу ↗' : 'Открыть сайт ↗'}</a>${page ? ` <span class="muted">${esc(page)}</span>` : ''}</div>` : ''}
+      </div>
+      ${isCheck ? calibHtml(c) : ''}
+      <div class="card"><h2>Главное</h2><div class="facts">
+        ${fact('Регистрация', regDate + (f.age_src === 'first_seen' ? ' <span class="muted small">(нет в WHOIS)</span>' : ''))}
+        ${fact('Возраст, дней', f.age_days === null || f.age_days === undefined ? '—' : n0(f.age_days))}
+        ${fact('Первый снимок в архиве', esc(c.archive_first || '—'))}
+        ${fact('Трафик всего, в мес', n0(total))}
+        ${fact('Из tier-1', `${n0(c.tier1_etv)} (${t1pct})`)}
+        ${fact('Рост за месяц', gx(c.growth))}
+        ${fact('Кривая', esc(c.curve || '—'))}
+        ${fact('Тематика', esc(c.cohort || '—'))}
+        ${fact('Ключей в топ-10 / всего', `${n0(c.pos_top10)} / ${n0(c.kw_count)}`)}
+        ${fact('Ссылающихся доменов', n0(c.refs))}
+        ${fact('Доля главной страницы', c.kw && c.kw.top_url_pct !== null && c.kw.top_url_pct !== undefined ? c.kw.top_url_pct + '% трафика' : '—')}
+        ${fact('Регистратор', esc(c.registrar || '—'))}
+        ${fact('Язык', esc((c.lang || '—').toUpperCase()))}
+        ${fact('Движок', esc(s.generator || '—'))}
+        ${fact('Ответ сайта', s.status ? esc(s.status) + (s.blocked ? ' (закрыт от ботов)' : '') + (s.parked ? ' (парковка)' : '') : '—')}
+        ${fact('Сеть', esc(c.network || '—'))}
+      </div>
+      ${f.drop ? `<p class="note small" style="margin-top:10px">${f.drop_src === 'first_seen' ? 'База DataForSEO видела этот домен задолго до нынешней регистрации' : 'Сайт есть в веб-архиве раньше даты регистрации'}: домен, скорее всего, дроп (его уже регистрировали раньше). Рост мог прийти от старых ссылок и истории.</p>` : ''}
+      ${f.brand ? '<p class="note small" style="margin-top:10px">Брендовый трафик: запросов мало, а на каждый приходятся тысячи визитов. Похоже, сайт ищут по названию: это переехавший бренд, а не рост с нуля.</p>' : ''}
+      ${f.old_site ? '<p class="note small" style="margin-top:10px">В веб-архиве сайт есть задолго до того, как его заметила база: это старый сайт, а не молодой. Возраст посчитан по архиву.</p>' : ''}
+      ${s.redirect_to ? `<p class="note small" style="margin-top:10px">Главная перенаправляет на ${esc(s.redirect_to)}.</p>` : ''}
+      </div>
+      <div class="card"><h2>Трафик по месяцам</h2>${histChart(c.hist)}<p class="muted small">Оценка органики Google от DataForSEO по всем странам.</p></div>
+      <div class="card"><h2>Страны</h2>${geoBars(c)}</div>
+      <div class="card"><h2>Запросы</h2>${kwItems.length ? `<div class="tablewrap"><table><thead><tr><th>Запрос</th><th class="num">Поз.</th><th class="num">Объем</th><th class="num">Трафик</th><th>Страна</th><th>Страница</th></tr></thead><tbody>
+        ${kwItems.slice(0, 30).map((k) => `<tr><td>${esc(k.k)}</td><td class="num">${n0(k.pos)}</td><td class="num">${n0(k.sv)}</td><td class="num">${n0(k.etv)}</td><td>${esc(countryOf(k.loc))}</td><td class="small muted">${esc(k.rel || k.url || '')}</td></tr>`).join('')}
+        </tbody></table></div>${c.kw && c.kw.total ? `<p class="muted small">Всего запросов в базе: ${n0(c.kw.total)}. Показаны самые трафиковые.</p>` : ''}` : '<p class="muted small">Запросы не собирались (домен ниже порога или бюджет закончился).</p>'}
+      </div>
+      <div class="card"><h2>Монетизация</h2>${!c.site ? '<p class="muted small">Сайт не проверялся.</p>'
+        : !f.site_ok ? `<p class="muted small">Сайт не открылся${s.status ? ` (ответ ${esc(s.status)})` : ''}${s.error ? `: ${esc(s.error)}` : ''}. Часть сайтов закрывает доступ для серверов и ботов.</p>`
+        : monet.length ? `<div class="tablewrap"><table><thead><tr><th>Тип</th><th>Элемент</th><th>Как</th><th>Куда</th><th>Партнерский ID</th><th>Текст</th></tr></thead><tbody>
+        ${monet.map((m) => `<tr><td><span class="pill ${m.cat === 'Казино' || m.cat === 'Беттинг' ? 'spike' : 'acc'}">${esc(m.cat)}</span></td><td>${esc(m.el)}</td><td>${esc(m.via || '')}</td><td>${esc(m.host || '')}</td><td class="small">${esc(m.partner || '')}</td><td class="small muted">${esc(m.text || '')}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="muted small">На главной не нашлось рекламы, гемблинга и партнерских ссылок. Сайты на JavaScript проверяются хуже: часть ссылок может не попасть в код страницы.</p>'}
+      </div>
+      <div class="card"><h2>Следы владельца</h2>${sig.length ? sig.map((x) => `<div style="margin:6px 0"><span class="pill">${esc(x.type)}</span> <b class="small">${esc(x.value)}</b>
+        ${x.with_count ? `<div class="small">Общий с ${n0(x.with_count)}: ${x.with.map((d) => `<a href="#/run/${esc(run ? run.id : '')}/d/${esc(d)}">${esc(d)}</a>`).join(', ')}</div>` : '<div class="small muted">Больше ни у кого в этом запуске</div>'}</div>`).join('')
+        : '<p class="muted small">ID аналитики и рекламы не найдены.</p>'}
+        ${s.ns && s.ns.length ? `<p class="muted small">NS: ${esc(s.ns.join(', '))}${s.ip && s.ip.length ? ' · IP: ' + esc(s.ip.join(', ')) : ''}${s.cf ? ' · за Cloudflare' : ''}</p>` : ''}
+      </div>`;
+  }
+
+  function countryOf(code) {
+    const t = (state.tier1 || []).find((x) => x.code === Number(code));
+    return t ? t.name : code ? String(code) : '';
+  }
+
+  function calibHtml(c) {
+    return `<div class="card"><h2>Сверка с Search Console</h2>
+      <p class="small muted" style="margin-top:-4px">Возьмите клики из Google за последний полный месяц: Search Console → Эффективность → период «последний месяц».</p>
+      <div class="row"><label class="f" style="flex:1">Клики за месяц<input type="number" id="calib-clicks" min="0"></label>
+      <label class="f" style="flex:1">Месяц<select id="calib-month">${(c.hist || []).slice().reverse().map(([m, v]) => `<option value="${esc(v)}">${esc(m)} — оценка ${n0(v)}</option>`).join('')}</select></label></div>
+      <p id="calib-out" class="note small" style="margin-top:10px">Введите клики, и я посчитаю, во сколько раз DataForSEO ошибается.</p></div>`;
+  }
+
+  function bindCard(c) {
+    const inp = $('#calib-clicks');
+    if (!inp || !c) return;
+    const upd = () => {
+      const real = Number(inp.value);
+      const est = Number($('#calib-month').value);
+      if (!real || !est) { $('#calib-out').textContent = 'Введите клики, и я посчитаю, во сколько раз DataForSEO ошибается.'; return; }
+      const k = real / est;
+      const verdict = k >= 0.67 && k <= 1.5 ? 'оценка близка к реальности: пороги можно оставить как есть'
+        : k > 1.5 ? `DataForSEO занижает в ${k.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} раза: пороги стоит снизить`
+        : `DataForSEO завышает в ${(1 / k).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} раза: пороги стоит поднять`;
+      $('#calib-out').textContent = `Факт ${n0(real)}, оценка ${n0(est)}, коэффициент ×${k.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}: ${verdict}.`;
+    };
+    inp.addEventListener('input', upd);
+    $('#calib-month').addEventListener('change', upd);
+  }
+
+  // ---------- вход и маршруты ----------
+
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-err').textContent = '';
+    try {
+      await api('/api/login', { method: 'POST', body: { password: $('#login-pass').value } });
+      $('#login-pass').value = '';
+      route();
+    } catch (err) { $('#login-err').textContent = err.message === 'auth' ? 'Неверный пароль' : err.message; }
+  });
+  $('#logout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    show('login');
+  });
+
+  function route() {
+    const h = location.hash.replace(/^#\/?/, '');
+    const m = h.match(/^run\/([A-Z]\d+)(?:\/d\/([^/]+))?$/);
+    if (m) return loadRun(m[1], m[2] ? decodeURIComponent(m[2]) : null);
+    return loadHome();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

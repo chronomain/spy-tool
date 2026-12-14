@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spy-tool",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  // Страница интерфейса лежит в src/ui.html и подключается как текст
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  // База D1. Без database_id Cloudflare создаст ее сам при первом деплое.
+  // Если деплой упадет на этом шаге: создайте базу spy-db вручную (Storage & Databases → D1)
+  // и впишите ее ID строкой "database_id": "..." ниже.
+  "d1_databases": [{ "binding": "DB", "database_name": "spy-db","database_id": "f9dce5c2-11fb-41b2-b7a9-aebdaed9055d" }],
+  // Раз в минуту продолжает начатые срезы, даже если страница закрыта
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}
